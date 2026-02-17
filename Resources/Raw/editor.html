@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .page-container {
+            width: 794px;
+            max-width: 100%;
+            min-height: 1123px;
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 72px 72px;
+        }
+        
+        #editor {
+            width: 100%;
+            min-height: 1000px;
+            outline: none;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #000;
+            font-family: 'Calibri', sans-serif;
+        }
+        
+        #editor:focus {
+            outline: none;
+        }
+        
+        #editor:empty:before {
+            content: 'Start typing your document...';
+            color: #999;
+            font-style: italic;
+        }
+        
+        @media screen and (max-width: 850px) {
+            body {
+                padding: 10px;
+            }
+            
+            .page-container {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div id="editor" contenteditable="true"></div>
+    </div>
+    
+    <script>
+        const editor = document.getElementById('editor');
+        let autoSaveTimeout = null;
+        
+        function formatText(command, value = null) {
+            document.execCommand(command, false, value);
+            editor.focus();
+            notifyChange();
+        }
+        
+        function setFontFamily(fontName) {
+            document.execCommand('fontName', false, fontName);
+            editor.focus();
+            notifyChange();
+        }
+        
+        function setFontSize(size) {
+            editor.focus();
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                if (!range.collapsed) {
+                    const span = document.createElement('span');
+                    span.style.fontSize = size + 'px';
+                    range.surroundContents(span);
+                }
+            }
+            notifyChange();
+        }
+        
+        function setTextColor(color) {
+            document.execCommand('foreColor', false, color);
+            editor.focus();
+            notifyChange();
+        }
+        
+        function setHighlightColor(color) {
+            document.execCommand('hiliteColor', false, color);
+            editor.focus();
+            notifyChange();
+        }
+        
+        function setLineSpacing(spacing) {
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                let container = selection.getRangeAt(0).commonAncestorContainer;
+                if (container.nodeType === 3) {
+                    container = container.parentNode;
+                }
+                const paragraphs = container.querySelectorAll('p, div, li') || [container];
+                paragraphs.forEach(p => {
+                    if (p.style) {
+                        p.style.lineHeight = spacing;
+                    }
+                });
+            }
+            notifyChange();
+        }
+        
+        function setParagraphSpacing(spacing) {
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                let container = selection.getRangeAt(0).commonAncestorContainer;
+                if (container.nodeType === 3) {
+                    container = container.parentNode;
+                }
+                const paragraphs = container.querySelectorAll('p, div, li') || [container];
+                paragraphs.forEach(p => {
+                    if (p.style) {
+                        p.style.marginBottom = spacing + 'px';
+                    }
+                });
+            }
+            notifyChange();
+        }
+        
+        function clearFormatting() {
+            document.execCommand('removeFormat', false, null);
+            editor.focus();
+            notifyChange();
+        }
+        
+        function getHtmlContent() {
+            return editor.innerHTML;
+        }
+        
+        function setHtmlContent(html) {
+            editor.innerHTML = html;
+            notifyChange();
+        }
+        
+        function getContent() {
+            return JSON.stringify({
+                html: editor.innerHTML,
+                text: editor.innerText
+            });
+        }
+        
+        function insertOrderedList() {
+            document.execCommand('insertOrderedList', false, null);
+            editor.focus();
+            notifyChange();
+        }
+        
+        function insertUnorderedList() {
+            document.execCommand('insertUnorderedList', false, null);
+            editor.focus();
+            notifyChange();
+        }
+        
+        function getActiveFormatting() {
+            return JSON.stringify({
+                bold: document.queryCommandState('bold'),
+                italic: document.queryCommandState('italic'),
+                underline: document.queryCommandState('underline'),
+                justifyLeft: document.queryCommandState('justifyLeft'),
+                justifyCenter: document.queryCommandState('justifyCenter'),
+                justifyRight: document.queryCommandState('justifyRight'),
+                justifyFull: document.queryCommandState('justifyFull'),
+                insertOrderedList: document.queryCommandState('insertOrderedList'),
+                insertUnorderedList: document.queryCommandState('insertUnorderedList')
+            });
+        }
+        
+        function notifyChange() {
+            if (window.csharp && window.csharp.onContentChanged) {
+                window.csharp.onContentChanged();
+            }
+        }
+        
+        editor.addEventListener('input', function() {
+            notifyChange();
+        });
+        
+        editor.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key.toLowerCase()) {
+                    case 'b':
+                        e.preventDefault();
+                        formatText('bold');
+                        break;
+                    case 'i':
+                        e.preventDefault();
+                        formatText('italic');
+                        break;
+                    case 'u':
+                        e.preventDefault();
+                        formatText('underline');
+                        break;
+                    case 'z':
+                        e.preventDefault();
+                        if (e.shiftKey) {
+                            document.execCommand('redo', false, null);
+                        } else {
+                            document.execCommand('undo', false, null);
+                        }
+                        notifyChange();
+                        break;
+                    case 'y':
+                        e.preventDefault();
+                        document.execCommand('redo', false, null);
+                        notifyChange();
+                        break;
+                }
+            }
+        });
+        
+        editor.focus();
+    </script>
+</body>
+</html>

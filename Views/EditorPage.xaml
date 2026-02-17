@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:WordEditor.ViewModels"
+             x:Class="WordEditor.Views.EditorPage"
+             x:DataType="viewmodels:EditorViewModel"
+             Title="{Binding DocumentTitle}"
+             BackgroundColor="#FAFAFA">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <ScrollView Grid.Row="0" Orientation="Horizontal" BackgroundColor="#2B579A">
+            <HorizontalStackLayout Padding="8,5" Spacing="2">
+                <Button Text="File" BackgroundColor="Transparent" TextColor="White" Clicked="OnFileClicked" />
+                <Button Text="Save" BackgroundColor="Transparent" TextColor="White" Command="{Binding SaveCommand}" />
+                <Button Text="Share" BackgroundColor="Transparent" TextColor="White" Clicked="OnShareClicked" />
+                <Button Text="Help" BackgroundColor="Transparent" TextColor="White" Clicked="OnHelpClicked" />
+                <BoxView WidthRequest="1" BackgroundColor="#4A7AB8" Margin="8,5" />
+                <Button Text="New" BackgroundColor="Transparent" TextColor="White" Clicked="OnNewDocumentClicked" />
+                <Button Text="Open" BackgroundColor="Transparent" TextColor="White" Clicked="OnOpenDocumentClicked" />
+                <BoxView WidthRequest="1" BackgroundColor="#4A7AB8" Margin="8,5" />
+                <Button Text="Undo" BackgroundColor="Transparent" TextColor="White" Command="{Binding UndoCommand}" />
+                <Button Text="Redo" BackgroundColor="Transparent" TextColor="White" Command="{Binding RedoCommand}" />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" BackgroundColor="#F5F5F5">
+            <HorizontalStackLayout Padding="8,5" Spacing="3">
+                <Border Padding="8,4" BackgroundColor="White" Stroke="#DDDDDD" StrokeThickness="1" VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="4" />
+                    </Border.StrokeShape>
+                    <Picker Title="Font" 
+                            ItemsSource="{Binding FontFamilies}"
+                            SelectedItem="{Binding SelectedFontFamily}"
+                            WidthRequest="110"
+                            BackgroundColor="Transparent"
+                            TextColor="Black" />
+                </Border>
+                <Border Padding="8,4" BackgroundColor="White" Stroke="#DDDDDD" StrokeThickness="1" VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="4" />
+                    </Border.StrokeShape>
+                    <Picker Title="Size"
+                            ItemsSource="{Binding FontSizes}"
+                            SelectedItem="{Binding SelectedFontSize}"
+                            WidthRequest="55"
+                            BackgroundColor="Transparent"
+                            TextColor="Black" />
+                </Border>
+                <BoxView WidthRequest="1" BackgroundColor="#CCCCCC" Margin="5,0" />
+                <Button Text="B" FontAttributes="Bold" FontSize="14" WidthRequest="36" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding BoldCommand}"
+                        BackgroundColor="{Binding IsBold, Converter={StaticResource BoolToColorConverter}}" />
+                <Button Text="I" FontAttributes="Italic" FontSize="14" WidthRequest="36" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding ItalicCommand}"
+                        BackgroundColor="{Binding IsItalic, Converter={StaticResource BoolToColorConverter}}" />
+                <Button Text="U" FontSize="14" WidthRequest="36" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding UnderlineCommand}"
+                        BackgroundColor="{Binding IsUnderline, Converter={StaticResource BoolToColorConverter}}" />
+                <BoxView WidthRequest="1" BackgroundColor="#CCCCCC" Margin="5,0" />
+                <Border Padding="0" HeightRequest="32" WidthRequest="32" Stroke="#CCCCCC" StrokeThickness="1" VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="4" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTextColorTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="A" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{Binding SelectedTextColor}" />
+                </Border>
+                <Border Padding="0" HeightRequest="32" WidthRequest="32" Stroke="#CCCCCC" StrokeThickness="1" BackgroundColor="{Binding SelectedHighlightColor}" VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="4" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHighlightColorTapped" />
+                    </Border.GestureRecognizers>
+                </Border>
+                <BoxView WidthRequest="1" BackgroundColor="#CCCCCC" Margin="5,0" />
+                <Button Text="Left" FontSize="12" WidthRequest="50" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding AlignLeftCommand}"
+                        BackgroundColor="{Binding IsAlignLeft, Converter={StaticResource BoolToColorConverter}}" />
+                <Button Text="Center" FontSize="12" WidthRequest="55" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding AlignCenterCommand}"
+                        BackgroundColor="{Binding IsAlignCenter, Converter={StaticResource BoolToColorConverter}}" />
+                <Button Text="Right" FontSize="12" WidthRequest="50" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding AlignRightCommand}"
+                        BackgroundColor="{Binding IsAlignRight, Converter={StaticResource BoolToColorConverter}}" />
+                <Button Text="Justify" FontSize="12" WidthRequest="55" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding AlignJustifyCommand}"
+                        BackgroundColor="{Binding IsAlignJustify, Converter={StaticResource BoolToColorConverter}}" />
+                <BoxView WidthRequest="1" BackgroundColor="#CCCCCC" Margin="5,0" />
+                <Button Text="Bullets" FontSize="12" WidthRequest="55" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding BulletListCommand}"
+                        BackgroundColor="{Binding IsBulletList, Converter={StaticResource BoolToColorConverter}}" />
+                <Button Text="Numbers" FontSize="12" WidthRequest="60" HeightRequest="36" Padding="0"
+                        TextColor="Black"
+                        Command="{Binding NumberedListCommand}"
+                        BackgroundColor="{Binding IsNumberedList, Converter={StaticResource BoolToColorConverter}}" />
+                <BoxView WidthRequest="1" BackgroundColor="#CCCCCC" Margin="5,0" />
+                <Border Padding="5,4" BackgroundColor="White" Stroke="#DDDDDD" StrokeThickness="1" VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="4" />
+                    </Border.StrokeShape>
+                    <Picker Title="Line"
+                            ItemsSource="{Binding LineSpacings}"
+                            SelectedItem="{Binding SelectedLineSpacing}"
+                            WidthRequest="60"
+                            BackgroundColor="Transparent"
+                            TextColor="Black" />
+                </Border>
+                <Border Padding="5,4" BackgroundColor="White" Stroke="#DDDDDD" StrokeThickness="1" VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="4" />
+                    </Border.StrokeShape>
+                    <Picker Title="Para"
+                            ItemsSource="{Binding ParagraphSpacings}"
+                            SelectedItem="{Binding SelectedParagraphSpacing}"
+                            WidthRequest="60"
+                            BackgroundColor="Transparent"
+                            TextColor="Black" />
+                </Border>
+                <BoxView WidthRequest="1" BackgroundColor="#CCCCCC" Margin="5,0" />
+                <Button Text="Clear" FontSize="12" HeightRequest="36" Padding="10,0"
+                        TextColor="Black"
+                        Command="{Binding ClearFormattingCommand}" 
+                        BackgroundColor="Transparent" />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <ScrollView Grid.Row="2" BackgroundColor="#E8E8E8" Padding="20">
+            <Grid>
+                <WebView x:Name="EditorWebView" 
+                         HorizontalOptions="Center"
+                         VerticalOptions="Fill"
+                         WidthRequest="850"
+                         Navigated="OnWebViewNavigated"
+                         Navigating="OnWebViewNavigating" />
+            </Grid>
+        </ScrollView>
+    </Grid>
+
+</ContentPage>
